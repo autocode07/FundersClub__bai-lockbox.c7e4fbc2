@@ -115,12 +115,6 @@ class LockboxBatch(object):
 
 
 class Lockbox(object):
-    def __init__(self):
-        self.header_record = None
-        self.total_record = None
-
-        self.batches = []
-        self.cur_batch = LockboxBatch()
 
     @property
     def checks(self):
@@ -130,6 +124,12 @@ class Lockbox(object):
             checks.extend(batch.checks)
 
         return checks
+    def __init__(self):
+        self.header_record = None
+        self.total_record = None
+
+        self.batches = []
+        self.cur_batch = LockboxBatch()
 
     def validate(self):
         if self.total_record is None:
