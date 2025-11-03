@@ -174,7 +174,7 @@ class Lockbox(object):
             self.cur_batch.add_record(record)
 
 
-class LockboxFile(object):
+class LockboxFile():
     def __init__(self):
         self.lockboxes = []
         self.header_record = None
