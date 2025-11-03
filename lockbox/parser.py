@@ -91,28 +91,6 @@ class LockboxBatch(object):
                 )
             )
 
-    def add_record(self, record):
-        if isinstance(record, LockboxDetailRecord):
-            if self.cur_detail is not None:
-                self.details.append(self.cur_detail)
-
-            self.cur_detail = LockboxDetail()
-            self.cur_detail.record = record
-        elif isinstance(record, LockboxBatchTotalRecord):
-            if self.summary is not None:
-                raise LockboxParseError(
-                    'unexpected additional lockbox batch total record found'
-                )
-
-            self.summary = record
-
-            if self.cur_detail is not None:
-                self.details.append(self.cur_detail)
-
-            self.cur_detail = LockboxDetail()
-        else:
-            self.cur_detail.add_record(record)
-
 
 class Lockbox(object):
     def __init__(self):
