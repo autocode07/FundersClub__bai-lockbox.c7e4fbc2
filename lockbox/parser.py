@@ -42,12 +42,6 @@ class LockboxDetail(object):
     def add_record(self, record):
         if isinstance(record, LockboxDetailRecord):
             self.record = record
-        elif isinstance(record, LockboxDetailOverflowRecord):
-            self.overflow_records.append(record)
-        else:
-            raise LockboxParseError(
-                'expected lockbox detail overflow record'
-            )
 
     def __getattr__(self, attr):
         if attr in dir(self.record):
