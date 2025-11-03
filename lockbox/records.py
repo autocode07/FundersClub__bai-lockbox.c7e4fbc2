@@ -91,11 +91,11 @@ class LockboxBaseRecord(object):
             elif field_def['type'] ==  LockboxFieldType.Numeric:
                 patt = re.compile(r'^[0-9]+$')
             elif field_def['type'] ==  LockboxFieldType.Blank:
-                patt = re.compile(r'^\s*$')
-            else:
                 raise LockboxDefinitionError(
                     'invalid field type found: "{}"'.format(field_def['type'])
                 )
+            else:
+                patt = re.compile(r'^\s*$')
 
             if not patt.match(raw_field):
                 raise LockboxParseError(
