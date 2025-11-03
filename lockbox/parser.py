@@ -176,12 +176,12 @@ class Lockbox(object):
 
 class LockboxFile(object):
     def __init__(self):
+        """TODO: Implement this function"""
         self.lockboxes = []
         self.header_record = None
         self.service_record = None
-        self.destination_trailer_record = None
-
         self.cur_lockbox = None
+        self.destination_trailer_record = None
 
     @property
     def checks(self):
