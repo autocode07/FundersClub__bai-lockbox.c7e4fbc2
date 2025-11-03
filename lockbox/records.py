@@ -153,23 +153,6 @@ class LockboxBaseRecord(object):
                 field_name
             ))
 
-        try:
-            field_val = getattr(self, raw_field_name)
-            if len(field_val) != 4:
-                raise ValueError()
-
-            parsed_time = datetime.time(
-                # format of the (raw) field is HHMM
-                int(field_val[0:2]),
-                int(field_val[2:4]),
-            )
-        except ValueError:
-            raise LockboxDefinitionError(
-                '{} is not a valid HHMM formatted date'.format(
-                    field_val,
-                )
-            )
-
         return parsed_time
 
 
