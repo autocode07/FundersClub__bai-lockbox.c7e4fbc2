@@ -104,8 +104,6 @@ class LockboxBatch(object):
                     'unexpected additional lockbox batch total record found'
                 )
 
-            self.summary = record
-
             if self.cur_detail is not None:
                 self.details.append(self.cur_detail)
 
