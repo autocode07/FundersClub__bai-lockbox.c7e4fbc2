@@ -91,26 +91,44 @@ class LockboxBatch(object):
                 )
             )
 
+    def __init__(self):
+        self.details = []
+        self.summary = None
+        self.cur_detail = None
+
+    @property
+    def checks(self):
+        return [Check(detail) for detail in self.details]
+
+    def validate(self):
+        if self.summary is None:
+            raise LockboxConsistencyError('missing batch total record')
+    
+        if len(self.details) != self.summary.total_number_remittances:
+            raise LockboxConsistencyError(
+                'expected number of remittances does not match actual number'
+            )
+    
+        total_amount = sum(detail.check_amount for detail in self.details)
+        if self.summary.check_dollar_total != total_amount:
+            raise LockboxConsistencyError(
+                'expected dollar total does not match actual total'
+            )
+
     def add_record(self, record):
-        if isinstance(record, LockboxDetailRecord):
-            if self.cur_detail is not None:
-                self.details.append(self.cur_detail)
-
-            self.cur_detail = LockboxDetail()
-            self.cur_detail.record = record
-        elif isinstance(record, LockboxBatchTotalRecord):
-            if self.summary is not None:
-                raise LockboxParseError(
-                    'unexpected additional lockbox batch total record found'
-                )
-
+        if isinstance(record, LockboxBatchTotalRecord):
             self.summary = record
-
-            if self.cur_detail is not None:
-                self.details.append(self.cur_detail)
-
+        elif isinstance(record, LockboxDetailRecord):
             self.cur_detail = LockboxDetail()
+            self.cur_detail.add_record(record)
+            self.details.append(self.cur_detail)
+        elif isinstance(record, LockboxDetailOverflowRecord):
+            if self.cur_detail is None:
+                raise LockboxParseError('overflow record without detail record')
+            self.cur_detail.add_record(record)
         else:
+            if self.cur_detail is None:
+                raise LockboxParseError('unexpected record type')
             self.cur_detail.add_record(record)
 
 
