@@ -132,36 +132,37 @@ class Lockbox(object):
         return checks
 
     def validate(self):
-        if self.total_record is None:
-            raise LockboxConsistencyError('missing service total record')
-
+        """TODO: Implement this function"""
         if self.header_record is None:
-            raise LockboxConsistencyError('missing lockbox detail header')
-
+            raise LockboxParseError('lockbox header record expected')
+    
+        if self.total_record is None:
+            raise LockboxParseError('lockbox total record expected')
+    
+        # Validate each batch
         for batch in self.batches:
             batch.validate()
-
-        num_remittances = sum(
-            batch.summary.total_number_remittances
-            for batch
-            in self.batches
-        )
-        dollar_total = sum(
-            batch.summary.check_dollar_total
-            for batch
-            in self.batches
-        )
-
-        if self.total_record.total_num_checks != num_remittances:
+    
+        # Validate lockbox totals against sum of batch totals
+        total_checks = sum(len(batch.details) for batch in self.batches)
+        total_amount = sum(sum(d.check_amount for d in batch.details) for batch in self.batches)
+    
+        if total_checks != self.total_record.total_number_remittances:
             raise LockboxConsistencyError(
-                'expected number of checks for lockbox {} does not match actual'
-                ' number'.format(self.total_record.lockbox_number)
+                'lockbox expected number of remittances ({}) does not match'
+                ' actual number of remittances ({})'.format(
+                    self.total_record.total_number_remittances,
+                    total_checks,
+                )
             )
-
-        if self.total_record.check_dollar_total != dollar_total:
+    
+        if total_amount != self.total_record.check_dollar_total:
             raise LockboxConsistencyError(
-                'expected dollar total for lockbox {} does not match actual'
-                ' total'.format(self.total_record.lockbox_number)
+                'lockbox expected dollar total ({}) does not match actual total'
+                ' ({})'.format(
+                    self.total_record.check_dollar_total,
+                    total_amount,
+                )
             )
 
     def add_record(self, record):
