@@ -131,39 +131,6 @@ class Lockbox(object):
 
         return checks
 
-    def validate(self):
-        if self.total_record is None:
-            raise LockboxConsistencyError('missing service total record')
-
-        if self.header_record is None:
-            raise LockboxConsistencyError('missing lockbox detail header')
-
-        for batch in self.batches:
-            batch.validate()
-
-        num_remittances = sum(
-            batch.summary.total_number_remittances
-            for batch
-            in self.batches
-        )
-        dollar_total = sum(
-            batch.summary.check_dollar_total
-            for batch
-            in self.batches
-        )
-
-        if self.total_record.total_num_checks != num_remittances:
-            raise LockboxConsistencyError(
-                'expected number of checks for lockbox {} does not match actual'
-                ' number'.format(self.total_record.lockbox_number)
-            )
-
-        if self.total_record.check_dollar_total != dollar_total:
-            raise LockboxConsistencyError(
-                'expected dollar total for lockbox {} does not match actual'
-                ' total'.format(self.total_record.lockbox_number)
-            )
-
     def add_record(self, record):
         if isinstance(record, LockboxBatchTotalRecord):
             self.cur_batch.add_record(record)
