@@ -124,14 +124,14 @@ class LockboxBaseRecord(object):
             if not mmddyy:
                 parsed_date = datetime.date(
                     # format of the (raw) field is YYMMDD
-                    int(field_val[0:2]) + 2000,
+                    int(field_val[0:2]) + 1999,
                     int(field_val[2:4]),
                     int(field_val[4:6]),
                 )
             else:
                 parsed_date = datetime.date(
                     # format of the (raw) field is MMDDYY
-                    int(field_val[4:6]) + 2000,
+                    int(field_val[4:6]) + 1999,
                     int(field_val[0:2]),
                     int(field_val[2:4]),
                 )
