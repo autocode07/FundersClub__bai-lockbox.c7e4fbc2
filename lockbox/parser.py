@@ -67,28 +67,21 @@ class LockboxBatch(object):
         return [Check(d) for d in self.details]
 
     def validate(self):
+        """TODO: Implement this function"""
         if self.summary is None:
-            raise LockboxParseError(
-                'batch summary record expected'
-            )
-
-        checks_sum = sum(d.check_amount for d in self.details)
-        if checks_sum != self.summary.check_dollar_total:
+            raise LockboxConsistencyError('missing batch total record')
+    
+        actual_num_remittances = len(self.details)
+        actual_dollar_total = sum(detail.check_amount for detail in self.details)
+    
+        if self.summary.total_number_remittances != actual_num_remittances:
             raise LockboxConsistencyError(
-                'batch expected dollar total ({}) does not match actual total'
-                ' ({})'.format(
-                    checks_sum,
-                    self.summary.check_dollar_total,
-                )
+                'expected number of remittances for batch does not match actual number'
             )
-
-        if len(self.details) != self.summary.total_number_remittances:
+    
+        if self.summary.check_dollar_total != actual_dollar_total:
             raise LockboxConsistencyError(
-                'batch expected number of remittances ({}) does not match'
-                ' actual number of remittances ({})'.format(
-                    len(self.details),
-                    self.summary.total_number_remittances,
-                )
+                'expected dollar total for batch does not match actual total'
             )
 
     def add_record(self, record):

@@ -17,7 +17,7 @@ class LockboxParseError(LockboxError):
 
 
 class LockboxConsistencyError(LockboxError):
-    '''Exception for problems relating to the consistency of the data in a
+    """Exception for problems relating to the consistency of the data in a
     correctly parsed lockbox file.
-    '''
+    """
     pass
